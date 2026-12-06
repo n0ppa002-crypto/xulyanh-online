@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>PixelLab — Nâng cao chất lượng ảnh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="PixelLab trang chủ"><span class="brand-icon">✳</span>pixel<span class="brand-blue">lab</span><i></i><small>IMAGE STUDIO</small></a>
+      <span class="local-status"><i></i> Không gian xử lý cục bộ <b>BẢN THỬ NGHIỆM</b></span>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">✳ &nbsp;XỬ LÝ ẢNH · MIỀN KHÔNG GIAN</div>
+        <h1>Làm chủ từng <span>điểm ảnh.</span></h1>
+        <p>Thử nghiệm gamma, tương phản và bộ lọc không gian. Quan sát thay đổi tức thì cùng chỉ số chất lượng và đường biên Sobel.</p>
+        <div class="benefits"><span>✓ Trực quan, dễ thao tác</span><span>✓ So sánh kết quả tức thì</span><span>✓ Phân tích đường biên Sobel</span></div>
+      </section>
+
+      <section class="studio">
+        <aside class="controls">
+          <div class="panel-top"><div><small>BẢNG ĐIỀU KHIỂN</small><h2>Tuỳ chỉnh ảnh</h2></div><button id="reset" type="button" disabled>↺ Đặt lại</button></div>
+          <label class="dropzone" id="dropzone" for="image-input">
+            <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" multiple>
+            <span class="upload-icon">↑</span><strong>Thả ảnh vào đây</strong><span>hoặc <b>chọn từ thiết bị</b></span><small>PNG · JPG · WEBP · BMP &nbsp;·&nbsp; tối đa 16 MB</small>
+          </label>
+          <div class="file-row" id="file-row" hidden><span class="file-icon">IMG</span><span><b id="file-name"></b><small id="file-size"></small></span><button id="remove" type="button" aria-label="Xóa tất cả ảnh" title="Xóa tất cả ảnh">×</button></div>
+
+          <div class="divider"></div>
+          <div class="section-heading"><h3>Biến đổi điểm ảnh</h3><span>01</span></div>
+          <section class="setting">
+            <div class="setting-title"><span><i class="symbol gamma">γ</i> Hiệu chỉnh gamma</span><label class="switch"><input id="gamma-enabled" type="checkbox" disabled><i></i></label></div>
+            <div class="slider-label"><span>Độ sáng trung gian</span><output id="gamma-value">0.70</output></div>
+            <input class="slider" id="gamma" type="range" min="0.2" max="2.5" step="0.05" value="0.7" aria-label="Mức hiệu chỉnh gamma" disabled>
+            <div class="range-hint"><span>Sáng hơn</span><span>Tối hơn</span></div>
+          </section>
+          <section class="setting">
+            <div class="setting-title"><span><i class="symbol contrast">◐</i> Độ tương phản</span><label class="switch"><input id="contrast-enabled" type="checkbox" disabled><i></i></label></div>
+            <div class="slider-label"><span>Hệ số tương phản</span><output id="contrast-value">1.30×</output></div>
+            <input class="slider" id="contrast" type="range" min="0.5" max="2.5" step="0.05" value="1.3" aria-label="Hệ số tương phản" disabled>
+            <div class="range-hint"><span>Mềm</span><span>Mạnh</span></div>
+          </section>
+
+          <div class="section-heading filter-heading"><h3>Lọc miền không gian</h3><span>02</span></div>
+          <div class="filter-list">
+            <label class="filter-option selected"><input type="checkbox" name="filter" value="none" checked disabled><i></i><span><b>Không lọc</b><small>Giữ nguyên chi tiết</small></span><em>—</em></label>
+            <label class="filter-option"><input type="checkbox" name="filter" value="mean" disabled><i></i><span><b>Trung bình</b><small>Giảm nhiễu Gaussian</small></span><em>◫</em></label>
+            <label class="filter-option"><input type="checkbox" name="filter" value="median" disabled><i></i><span><b>Trung vị</b><small>Giảm nhiễu muối tiêu</small></span><em>▦</em></label>
+          </div>
+          <label class="kernel-row">Kích thước kernel<select id="kernel" disabled><option>3</option><option>5</option><option>7</option><option>9</option></select></label>
+          <details class="noise-options" id="noise-options">
+            <summary><span><i class="symbol noise">≈</i> Tạo nhiễu</span><small>THỬ NGHIỆM</small></summary>
+            <div class="noise-settings">
+              <div class="setting-title"><span>Thêm nhiễu trước khi lọc</span><label class="switch"><input id="noise-enabled" type="checkbox" disabled><i></i></label></div>
+              <label>Loại nhiễu<select id="noise-type" disabled>
+                <option value="gaussian">Gaussian</option>
+                <option value="salt-pepper">Muối tiêu (Salt & Pepper)</option>
+                <option value="speckle">Phấn hạt (Speckle)</option>
+                <option value="poisson">Poisson</option>
+                <option value="uniform">Nhiễu đều (Uniform)</option>
+              </select></label>
+              <label id="noise-sigma-row">Mức nhiễu <output id="noise-sigma-value">20</output></label>
+              <input class="slider" id="noise-sigma" type="range" min="1" max="100" step="1" value="20" disabled>
+              <label id="salt-pepper-row" hidden>Mật độ muối tiêu <output id="salt-pepper-value">0.05</output></label>
+              <input class="slider" id="salt-pepper-probability" type="range" min="0.01" max="0.5" step="0.01" value="0.05" hidden disabled>
+              <p class="noise-help">Chọn nhiễu phù hợp rồi dùng bộ lọc trung bình/trung vị để quan sát mức cải thiện và thay đổi đường biên Sobel.</p>
+            </div>
+          </details>
+          <div class="tip"><i>i</i><span>Chọn bộ lọc phù hợp với ảnh thực tế để làm mịn mà vẫn giữ chi tiết.</span></div>
+        </aside>
+
+        <section class="preview">
+          <div class="preview-header"><div><small>KHUNG XEM TRƯỚC</small><h2>Kết quả xử lý <span><i></i> LIVE</span></h2></div><div class="actions"><button id="sobel" type="button" disabled>⌁ &nbsp;Phân tích Sobel</button><button id="download" type="button" disabled>↓ &nbsp;Tải ảnh</button></div></div>
+          <div class="comparison">
+            <!-- Bấm vào một trong hai ảnh để mở ảnh lớn; có thể dùng Tab rồi Enter/Space. -->
+            <article class="image-card"><div class="card-title"><b>ẢNH GỐC</b><small id="dimensions">— × —</small></div><div class="image-stage" id="original-stage"><div class="placeholder"><span>▧</span></div><small class="stage-hint">Ảnh của bạn sẽ hiển thị tại đây</small><img id="original-image" alt="Ảnh gốc" aria-label="Phóng to ảnh gốc" role="button" tabindex="0" title="Bấm để phóng to" hidden></div><div class="card-footer"><span id="original-caption">Chưa có ảnh tải lên</span><b>GỐC</b></div></article>
+            <article class="image-card"><div class="card-title"><b id="result-title">KẾT QUẢ</b><span class="result-meta"><small id="result-dimensions">— × —</small><small id="result-state">SẴN SÀNG</small></span></div><div class="image-stage" id="result-stage"><div class="placeholder result-placeholder"><span>✳</span></div><small class="stage-hint">Tải ảnh lên để bắt đầu</small><img id="result-image" alt="Ảnh sau xử lý" aria-label="Phóng to ảnh kết quả" role="button" tabindex="0" title="Bấm để phóng to" hidden></div><div class="card-footer"><span id="result-caption">Chờ ảnh đầu vào</span><b id="result-badge">KẾT QUẢ</b></div></article>
+          </div>
+          <section class="thumbnail-panel" id="thumbnail-panel" hidden>
+            <div class="thumbnail-heading"><b>ẢNH ĐÃ TẢI</b><span><small id="thumbnail-count">0 ảnh</small><button id="remove-all-images" type="button" aria-label="Xóa tất cả ảnh" title="Xóa tất cả ảnh"></button></span></div>
+            <div class="thumbnail-strip" id="thumbnail-strip" aria-label="Chọn ảnh để xem và xử lý"></div>
+          </section>
+          <div id="error" class="error" role="alert" hidden></div>
+          <section class="metrics"><div class="metrics-heading"><div><small>ĐÁNH GIÁ ĐỊNH LƯỢNG</small><h3>Chỉ số chất lượng</h3></div><span>So với ảnh tải lên</span></div>
+            <div class="metric-grid">
+              <article><small>PSNR <i title="Cao hơn thường có nghĩa ảnh gần ảnh tham chiếu hơn.">i</i></small><b id="psnr">— <small>dB</small></b><span>Tỉ số tín hiệu / nhiễu</span></article>
+              <article><small>SSIM <i title="Gần 1 biểu thị cấu trúc tương đồng hơn.">i</i></small><b id="ssim">—</b><span>Độ tương đồng cấu trúc</span></article>
+              <article><small>MSE <i title="Sai số bình phương trung bình; thấp hơn thường tốt hơn.">i</i></small><b id="mse">—</b><span>Sai số bình phương TB</span></article>
+              <article><small>MAE <i title="Sai số tuyệt đối trung bình; thấp hơn nghĩa kết quả gần ảnh gốc hơn.">i</i></small><b id="mae">—</b><span>Sai khác mức xám TB</span></article>
+              <article><small>SSIM SOBEL <i title="Độ tương đồng giữa bản đồ biên Sobel.">i</i></small><b id="sobel-ssim">—</b><span>Độ giữ chi tiết đường biên</span></article>
+              <article><small>EDGE FOM <i title="Pratt FOM: gần 1 nghĩa vị trí đường biên gần ảnh gốc hơn.">i</i></small><b id="edge-fom">—</b><span>Độ trùng vị trí biên Sobel</span></article>
+            </div>
+            <p class="footnote">ⓘ Chỉ số được tính trên ảnh xám; màu ảnh được giữ nguyên trong phần xem trước và ảnh tải xuống.</p>
+          </section>
+          <div class="status-line"><i></i><span id="status">Đang chờ ảnh của bạn</span><span>·</span><span>PNG, JPG, WEBP, BMP</span></div>
+        </section>
+      </section>
+    </main>
+    <!-- Hộp thoại hiển thị ảnh ở kích thước lớn hơn để xem chi tiết. -->
+    <dialog id="image-zoom" class="image-zoom" aria-label="Ảnh phóng to">
+      <button class="image-zoom-close" type="button" aria-label="Đóng ảnh phóng to">×</button>
+      <img id="zoomed-image" alt="">
+      <p id="zoom-caption"></p>
+    </dialog>
+    <footer><span>✳ PixelLab &nbsp;·&nbsp; Bài tập lớn Xử lý ảnh &amp; Thị giác máy tính</span><small>BIẾN ĐỔI ĐIỂM ẢNH &nbsp;+&nbsp; LỌC MIỀN KHÔNG GIAN</small></footer>
+  </body>
+</html>
